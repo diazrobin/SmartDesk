@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using Microsoft.AspNetCore.RateLimiting;
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http.HttpResults;
 using SmartDesk.Application.Abstractions;
 using SmartDesk.Application.Assistance;
@@ -16,7 +17,7 @@ public static class KnowledgeEndpoints
 {
     public static IEndpointRouteBuilder MapKnowledgeEndpoints(this IEndpointRouteBuilder app)
     {
-        var group = app.MapGroup("/api/knowledge").WithTags("Knowledge").RequireAuthorization();
+        var group = app.MapGroup("/api/knowledge").WithTags("Knowledge").RequireAuthorization().RequireRateLimiting("ia");
 
         // Solo los agentes alimentan la base de conocimiento
         group.MapPost("/", async Task<Results<Created<KnowledgeArticleDto>, ProblemHttpResult>> (
@@ -61,13 +62,13 @@ public static class KnowledgeEndpoints
             {
                 return ServiceUnavailable();
             }
-        }).WithTags("Tickets").RequireAuthorization();
+        }).WithTags("Tickets").RequireAuthorization().RequireRateLimiting("ia");
 
         // RAG completo: artículos relevantes + respuesta redactada, con estado explícito
         app.MapGet("/api/tickets/{id:guid}/assist", async Task<Results<Ok<AssistResponse>, NotFound>> (
             Guid id, AssistanceService assistance, CancellationToken ct) =>
             await assistance.AssistAsync(id, ct) is { } result ? TypedResults.Ok(result) : TypedResults.NotFound())
-            .WithTags("Tickets").RequireAuthorization();
+            .WithTags("Tickets").RequireAuthorization().RequireRateLimiting("ia");
 
         return app;
     }
