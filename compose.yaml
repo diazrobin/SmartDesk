@@ -7,8 +7,6 @@ services:
       POSTGRES_DB: smartdesk
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en .env}
-    ports:
-      - "5433:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -19,8 +17,6 @@ services:
 
   redis:
     image: redis:7-alpine
-    ports:
-      - "6379:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
@@ -43,8 +39,8 @@ services:
       Ai__Model: ${AI_MODEL}
       Ai__ApiKey: ${AI_API_KEY}
       Authentication__Schemes__Bearer__ValidIssuer: ${JWT_ISSUER}
-      Authentication__Schemes__Bearer__ValidAudiences__0: "http://localhost:5018"
-      Authentication__Schemes__Bearer__ValidAudiences__1: "https://localhost:7095"
+      Authentication__Schemes__Bearer__ValidAudiences__0: ${JWT_AUDIENCE_1:?Falta JWT_AUDIENCE_1 en .env}
+      Authentication__Schemes__Bearer__ValidAudiences__1: ${JWT_AUDIENCE_2:?Falta JWT_AUDIENCE_2 en .env}
       Authentication__Schemes__Bearer__SigningKeys__0__Id: ${JWT_KEY_ID}
       Authentication__Schemes__Bearer__SigningKeys__0__Issuer: ${JWT_ISSUER}
       Authentication__Schemes__Bearer__SigningKeys__0__Length: ${JWT_KEY_LENGTH}
