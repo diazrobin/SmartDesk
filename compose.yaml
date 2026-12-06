@@ -30,8 +30,8 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-    ports:
-      - "8080:8080"
+    expose:
+      - "8080"
     environment:
       ConnectionStrings__SmartDesk: "Host=postgres;Port=5432;Database=smartdesk;Username=postgres;Password=${POSTGRES_PASSWORD}"
       ConnectionStrings__Redis: "redis:6379"
@@ -50,6 +50,22 @@ services:
     volumes:
       - dpkeys:/home/app/.aspnet/DataProtection-Keys
 
+  proxy:
+    image: caddy:2-alpine
+    depends_on:
+      - api
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+      - caddyconfig:/config
+
 volumes:
   pgdata:
   dpkeys:
+  caddydata:
+  caddyconfig:
