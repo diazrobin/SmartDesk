@@ -1,3 +1,5 @@
+﻿using System.Net;
+using Microsoft.AspNetCore.HttpOverrides;
 using System.Security.Claims;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.RateLimiting;
@@ -14,6 +16,15 @@ using SmartDesk.Application.Abstractions;
 using SmartDesk.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Cabeceras del proxy (Caddy): solo se confía en la red interna de Docker
+builder.Services.Configure<ForwardedHeadersOptions>(opciones =>
+{
+    opciones.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    opciones.KnownProxies.Clear();
+    opciones.KnownIPNetworks.Clear();
+    opciones.KnownIPNetworks.Add(new System.Net.IPNetwork(System.Net.IPAddress.Parse("172.16.0.0"), 12));
+});
 
 builder.AddSmartDeskTelemetry();
 
@@ -96,6 +107,8 @@ builder.Services.AddValidation();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+app.UseForwardedHeaders();
 
 app.UseExceptionHandler();
 
