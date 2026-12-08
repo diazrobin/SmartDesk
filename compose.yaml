@@ -6,7 +6,9 @@ services:
     environment:
       POSTGRES_DB: smartdesk
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en .env}
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets:
+      - postgres_password
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
@@ -32,19 +34,20 @@ services:
         condition: service_healthy
     expose:
       - "8080"
+    secrets:
+      - ConnectionStrings__SmartDesk
+      - Ai__ApiKey
+      - Authentication__Schemes__Bearer__SigningKeys__0__Value
     environment:
-      ConnectionStrings__SmartDesk: "Host=postgres;Port=5432;Database=smartdesk;Username=postgres;Password=${POSTGRES_PASSWORD}"
       ConnectionStrings__Redis: "redis:6379"
       Ai__Endpoint: ${AI_ENDPOINT}
       Ai__Model: ${AI_MODEL}
-      Ai__ApiKey: ${AI_API_KEY}
       Authentication__Schemes__Bearer__ValidIssuer: ${JWT_ISSUER}
       Authentication__Schemes__Bearer__ValidAudiences__0: ${JWT_AUDIENCE_1:?Falta JWT_AUDIENCE_1 en .env}
       Authentication__Schemes__Bearer__ValidAudiences__1: ${JWT_AUDIENCE_2:?Falta JWT_AUDIENCE_2 en .env}
       Authentication__Schemes__Bearer__SigningKeys__0__Id: ${JWT_KEY_ID}
       Authentication__Schemes__Bearer__SigningKeys__0__Issuer: ${JWT_ISSUER}
       Authentication__Schemes__Bearer__SigningKeys__0__Length: ${JWT_KEY_LENGTH}
-      Authentication__Schemes__Bearer__SigningKeys__0__Value: ${JWT_KEY_VALUE}
       DataProtection__KeysPath: "/home/app/.aspnet/DataProtection-Keys"
       OTEL_EXPORTER_OTLP_ENDPOINT: "http://host.docker.internal:18889"
     volumes:
@@ -69,3 +72,13 @@ volumes:
   dpkeys:
   caddydata:
   caddyconfig:
+
+secrets:
+  postgres_password:
+    file: ${SECRETS_DIR:?Falta SECRETS_DIR en .env}/postgres_password
+  ConnectionStrings__SmartDesk:
+    file: ${SECRETS_DIR:?Falta SECRETS_DIR en .env}/ConnectionStrings__SmartDesk
+  Ai__ApiKey:
+    file: ${SECRETS_DIR:?Falta SECRETS_DIR en .env}/Ai__ApiKey
+  Authentication__Schemes__Bearer__SigningKeys__0__Value:
+    file: ${SECRETS_DIR:?Falta SECRETS_DIR en .env}/Authentication__Schemes__Bearer__SigningKeys__0__Value
