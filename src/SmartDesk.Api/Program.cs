@@ -1,4 +1,5 @@
-﻿using System.Net;
+﻿using System.Security.Cryptography.X509Certificates;
+using System.Net;
 using Microsoft.AspNetCore.HttpOverrides;
 using System.Security.Claims;
 using System.Threading.RateLimiting;
@@ -42,10 +43,25 @@ builder.Services.AddAnswerCache(builder.Configuration.GetConnectionString("Redis
 // Health checks: readiness depende solo de la base de datos
 builder.Services.AddHealthChecks().AddSmartDeskChecks();
 
-// Claves de DataProtection persistentes: solo si se configura una ruta (p. ej. en Docker Compose)
+// Claves de DataProtection persistentes y cifradas en reposo
 var keysPath = builder.Configuration["DataProtection:KeysPath"];
 if (!string.IsNullOrWhiteSpace(keysPath))
-    builder.Services.AddDataProtection().PersistKeysToFileSystem(new DirectoryInfo(keysPath));
+{
+    var proteccion = builder.Services.AddDataProtection()
+        .PersistKeysToFileSystem(new DirectoryInfo(keysPath));
+
+    var rutaCertificado = builder.Configuration["DataProtection:CertificatePath"];
+    if (!string.IsNullOrWhiteSpace(rutaCertificado))
+    {
+        if (!File.Exists(rutaCertificado))
+            throw new InvalidOperationException($"No se encuentra el certificado de DataProtection en '{rutaCertificado}'.");
+
+        var certificado = X509CertificateLoader.LoadPkcs12FromFile(
+            rutaCertificado,
+            builder.Configuration["DataProtection:CertificatePassword"]);
+        proteccion.ProtectKeysWithCertificate(certificado);
+    }
+}
 
 // Usuario actual: Application solo ve la interfaz; aquí se conecta con el token JWT
 builder.Services.AddHttpContextAccessor();
