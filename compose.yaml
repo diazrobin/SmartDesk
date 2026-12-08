@@ -38,6 +38,8 @@ services:
       - ConnectionStrings__SmartDesk
       - Ai__ApiKey
       - Authentication__Schemes__Bearer__SigningKeys__0__Value
+      - DataProtection__Certificate
+      - DataProtection__CertificatePassword
     environment:
       ConnectionStrings__Redis: "redis:6379"
       Ai__Endpoint: ${AI_ENDPOINT}
@@ -49,6 +51,7 @@ services:
       Authentication__Schemes__Bearer__SigningKeys__0__Issuer: ${JWT_ISSUER}
       Authentication__Schemes__Bearer__SigningKeys__0__Length: ${JWT_KEY_LENGTH}
       DataProtection__KeysPath: "/home/app/.aspnet/DataProtection-Keys"
+      DataProtection__CertificatePath: /run/secrets/DataProtection__Certificate
       OTEL_EXPORTER_OTLP_ENDPOINT: "http://host.docker.internal:18889"
     volumes:
       - dpkeys:/home/app/.aspnet/DataProtection-Keys
@@ -82,3 +85,7 @@ secrets:
     file: ${SECRETS_DIR:?Falta SECRETS_DIR en .env}/Ai__ApiKey
   Authentication__Schemes__Bearer__SigningKeys__0__Value:
     file: ${SECRETS_DIR:?Falta SECRETS_DIR en .env}/Authentication__Schemes__Bearer__SigningKeys__0__Value
+  DataProtection__Certificate:
+    file: ${SECRETS_DIR:?Falta SECRETS_DIR en .env}/DataProtection__Certificate
+  DataProtection__CertificatePassword:
+    file: ${SECRETS_DIR:?Falta SECRETS_DIR en .env}/DataProtection__CertificatePassword
