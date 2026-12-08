@@ -17,6 +17,9 @@ using SmartDesk.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Secretos montados por Docker en /run/secrets (un archivo por clave; los dobles guiones bajos equivalen a dos puntos)
+builder.Configuration.AddKeyPerFile(directoryPath: "/run/secrets", optional: true);
+
 // Cabeceras del proxy (Caddy): solo se confía en la red interna de Docker
 builder.Services.Configure<ForwardedHeadersOptions>(opciones =>
 {
