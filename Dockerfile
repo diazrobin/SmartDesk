@@ -1,4 +1,4 @@
-﻿# Etapa 1: compilar y publicar con el SDK
+# Etapa 1: compilar y publicar con el SDK
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 
@@ -15,6 +15,10 @@ RUN dotnet publish src/SmartDesk.Api/SmartDesk.Api.csproj -c Release -o /app/pub
 
 # Etapa 2: solo el runtime, sin SDK ni código fuente
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS final
+USER root
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends libgssapi-krb5-2 \
+ && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build /app/publish .
 
